@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { kapybaraParent, parseNativeReactions } from "../src/core/okoun.js";
+import {
+  kapybaraParent,
+  okounFrontendForUrl,
+  parseNativeReactions,
+} from "../src/core/okoun.js";
+
+test("maps canonical and transitional Okoun hosts to the right parser", () => {
+  assert.equal(okounFrontendForUrl("https://okoun.cz/boards/test"), "modern");
+  assert.equal(okounFrontendForUrl("https://kapybara.okoun.cz/boards/test"), "modern");
+  assert.equal(okounFrontendForUrl("https://prastary.okoun.cz/boards/test"), "classic");
+  assert.equal(okounFrontendForUrl("https://www.okoun.cz/boards/test"), "classic");
+  assert.equal(okounFrontendForUrl("https://not-okoun.example/boards/test"), "");
+});
 
 function reactionButton({ title, ariaLabel, glyph = "" }) {
   return {

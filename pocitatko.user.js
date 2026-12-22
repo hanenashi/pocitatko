@@ -1,9 +1,11 @@
 // ==UserScript==
 // @name         Pociťátko
 // @namespace    https://github.com/hanenashi/pocitatko
-// @version      0.7.3
-// @description  Local read-only visual counting helper for classic Okoun and experimental Kapybara rounds.
+// @version      0.8.0
+// @description  Local read-only visual counting helper for modern and classic Okoun rounds.
 // @author       hanenashi
+// @match        https://okoun.cz/boards/vymysli_vtipny_textik*
+// @match        https://prastary.okoun.cz/boards/vymysli_vtipny_textik*
 // @match        https://www.okoun.cz/boards/vymysli_vtipny_textik*
 // @match        https://kapybara.okoun.cz/boards/vymysli_vtipny_textik*
 // @updateURL    https://raw.githubusercontent.com/hanenashi/pocitatko/main/pocitatko.user.js
@@ -18,7 +20,7 @@
 
 (() => {
   // src/constants.js
-  var VERSION = "0.7.3";
+  var VERSION = "0.8.0";
   var IDS = {
     launcher: "pocitatko-launcher",
     overlay: "pocitatko-overlay",
@@ -32,7 +34,12 @@
     boardPath: "/boards/vymysli_vtipny_textik",
     supportsReplyImageCandidates: true,
     matchesBoardUrl(url) {
-      return ["https://www.okoun.cz", "https://kapybara.okoun.cz"].includes(url.origin) && (url.pathname === this.boardPath || url.pathname.startsWith(`${this.boardPath}/`));
+      return [
+        "https://okoun.cz",
+        "https://kapybara.okoun.cz",
+        "https://prastary.okoun.cz",
+        "https://www.okoun.cz"
+      ].includes(url.origin) && (url.pathname === this.boardPath || url.pathname.startsWith(`${this.boardPath}/`));
     },
     countingModes(posts) {
       const modes = [
@@ -446,18 +453,24 @@
       };
     }).filter((post) => post.id);
   }
-  function isKapybaraPage(pageUrl) {
+  var MODERN_OKOUN_HOSTS = /* @__PURE__ */ new Set(["okoun.cz", "kapybara.okoun.cz"]);
+  var CLASSIC_OKOUN_HOSTS = /* @__PURE__ */ new Set(["prastary.okoun.cz", "www.okoun.cz"]);
+  function okounFrontendForUrl(pageUrl) {
     try {
-      return new URL(pageUrl, location.href).hostname === "kapybara.okoun.cz";
+      const fallbackBase = typeof location === "undefined" ? "https://okoun.cz/" : location.href;
+      const hostname = new URL(pageUrl, fallbackBase).hostname;
+      if (MODERN_OKOUN_HOSTS.has(hostname)) return "modern";
+      if (CLASSIC_OKOUN_HOSTS.has(hostname)) return "classic";
+      return "";
     } catch {
-      return false;
+      return "";
     }
   }
   function parseDocument(doc, pageUrl, plugin) {
-    return isKapybaraPage(pageUrl) ? parseKapybaraDocument(doc, pageUrl, plugin) : parseClassicDocument(doc, pageUrl, plugin);
+    return okounFrontendForUrl(pageUrl) === "modern" ? parseKapybaraDocument(doc, pageUrl, plugin) : parseClassicDocument(doc, pageUrl, plugin);
   }
   function olderUrlFrom(doc, pageUrl, plugin) {
-    if (isKapybaraPage(pageUrl)) {
+    if (okounFrontendForUrl(pageUrl) === "modern") {
       const href2 = doc.querySelector("nav.pager[aria-label='Str\xE1nkov\xE1n\xED p\u0159\xEDsp\u011Bvk\u016F'] a[aria-label^='Star\u0161\xED p\u0159\xEDsp\u011Bvky']")?.getAttribute("href");
       return safeBoardUrl(absoluteUrl(href2, pageUrl), plugin);
     }

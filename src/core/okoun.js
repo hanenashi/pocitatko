@@ -168,22 +168,29 @@ function parseKapybaraDocument(doc, pageUrl, plugin) {
   }).filter((post) => post.id);
 }
 
-function isKapybaraPage(pageUrl) {
+const MODERN_OKOUN_HOSTS = new Set(["okoun.cz", "kapybara.okoun.cz"]);
+const CLASSIC_OKOUN_HOSTS = new Set(["prastary.okoun.cz", "www.okoun.cz"]);
+
+export function okounFrontendForUrl(pageUrl) {
   try {
-    return new URL(pageUrl, location.href).hostname === "kapybara.okoun.cz";
+    const fallbackBase = typeof location === "undefined" ? "https://okoun.cz/" : location.href;
+    const hostname = new URL(pageUrl, fallbackBase).hostname;
+    if (MODERN_OKOUN_HOSTS.has(hostname)) return "modern";
+    if (CLASSIC_OKOUN_HOSTS.has(hostname)) return "classic";
+    return "";
   } catch {
-    return false;
+    return "";
   }
 }
 
 export function parseDocument(doc, pageUrl, plugin) {
-  return isKapybaraPage(pageUrl)
+  return okounFrontendForUrl(pageUrl) === "modern"
     ? parseKapybaraDocument(doc, pageUrl, plugin)
     : parseClassicDocument(doc, pageUrl, plugin);
 }
 
 export function olderUrlFrom(doc, pageUrl, plugin) {
-  if (isKapybaraPage(pageUrl)) {
+  if (okounFrontendForUrl(pageUrl) === "modern") {
     const href = doc
       .querySelector("nav.pager[aria-label='Stránkování příspěvků'] a[aria-label^='Starší příspěvky']")
       ?.getAttribute("href");

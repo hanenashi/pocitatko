@@ -3,6 +3,21 @@ import test from "node:test";
 
 import { vymysliVtipnyTextik as plugin } from "../src/plugins/vymysli-vtipny-textik.js";
 
+test("accepts canonical and transitional hosts only for its board", () => {
+  ["okoun.cz", "kapybara.okoun.cz", "prastary.okoun.cz", "www.okoun.cz"].forEach(
+    (host) => assert.equal(
+      plugin.matchesBoardUrl(new URL(`https://${host}${plugin.boardPath}`)),
+      true,
+      host,
+    ),
+  );
+  assert.equal(
+    plugin.matchesBoardUrl(new URL(`https://evil.example${plugin.boardPath}`)),
+    false,
+  );
+  assert.equal(plugin.matchesBoardUrl(new URL("https://okoun.cz/boards/other")), false);
+});
+
 test("formats two and three-way ties", () => {
   assert.equal(
     plugin.formatTie([{ author: "Ada" }, { author: "Bára" }]),

@@ -1,6 +1,6 @@
 # Pociťátko
 
-[Install Pociťátko](https://raw.githubusercontent.com/hanenashi/pocitatko/main/pocitatko.user.js) · Current version: **0.7.3**
+[Install Pociťátko](https://raw.githubusercontent.com/hanenashi/pocitatko/main/pocitatko.user.js) · Current version: **0.8.0**
 
 Pociťátko is a read-only browser userscript concept for helping moderate
 image-caption contests on Okoun.
@@ -27,14 +27,17 @@ The first plugin preserves the existing `vymysli_vtipny_textik` workflow. New
 clubs can use different rules without adding club-specific guesses to the
 shared core. Plugins are bundled into the same installable userscript for now.
 
-Version 0.7.3 is deliberately local-only. It reads the currently open public
+Version 0.8.0 is deliberately local-only. It reads the currently open public
 board page and older pages explicitly requested by the reviewer, performs the
 count in memory, and offers copyable result text. It has no account sign-in,
 remote persistence, background collection, or historical-statistics layer.
 
-## Experimental Kapybara support
+## Modern Okoun support
 
-Version 0.7.3 also runs on the Kapybara version of `vymysli_vtipny_textik`.
+Version 0.8.0 runs on modern Okoun at `okoun.cz` and classic Okoun at
+`prastary.okoun.cz`. The former `kapybara.okoun.cz` and `www.okoun.cz`
+addresses remain accepted as transition aliases.
+
 The source and round review workflow is shared with classic Okoun, while a
 round-wide selector chooses exactly one voting system:
 

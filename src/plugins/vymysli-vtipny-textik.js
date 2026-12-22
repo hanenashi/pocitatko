@@ -5,7 +5,12 @@ export const vymysliVtipnyTextik = {
   supportsReplyImageCandidates: true,
   matchesBoardUrl(url) {
     return (
-      ["https://www.okoun.cz", "https://kapybara.okoun.cz"].includes(url.origin) &&
+      [
+        "https://okoun.cz",
+        "https://kapybara.okoun.cz",
+        "https://prastary.okoun.cz",
+        "https://www.okoun.cz",
+      ].includes(url.origin) &&
       (url.pathname === this.boardPath || url.pathname.startsWith(`${this.boardPath}/`))
     );
   },
